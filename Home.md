@@ -1,1 +1,1 @@
-Welcome to the Files wiki!
+Welcome to the Krista Files wiki!
