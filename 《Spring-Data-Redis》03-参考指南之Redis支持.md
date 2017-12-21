@@ -43,4 +43,16 @@ RedisConnection是通过RedisConnectionFactory创建的。并且工厂作为持�
 
 #### 5.3.2 配置Jedis连接器
 
+Jedis是Spring Data Redis模块支持的连接器之一，相关的类在org.springframework.data.redis.connection.jedis包下。 最简单的Jedis配置如下所示：
 
+`
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.springframework.org/schema/beans
+http://www.springframework.org/schema/beans/spring-beans.xsd">
+<!-- Jedis ConnectionFactory -->
+<bean id="jedisConnectionFactory" class=
+"org.springframework.data.redis.connection.jedis.JedisConnectionFactory"/>
+</beans>
+`
