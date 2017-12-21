@@ -113,22 +113,22 @@ Lettuce是Spring Data Redis通过org.springframework.data.redis.connection.lettu
 */
 @Bean
 public RedisConnectionFactory jedisConnectionFactory() {
-RedisSentinelConfiguration sentinelConfig = new RedisSentinelConfiguration()
-.master("mymaster")
-.sentinel("127.0.0.1", 26379)
-.sentinel("127.0.0.1", 26380);
-return new JedisConnectionFactory(sentinelConfig);
+    RedisSentinelConfiguration sentinelConfig = new RedisSentinelConfiguration()
+      .master("mymaster")
+      .sentinel("127.0.0.1", 26379)
+      .sentinel("127.0.0.1", 26380);
+    return new JedisConnectionFactory(sentinelConfig);
 }
 /**
 * Lettuce
 */
 @Bean
 public RedisConnectionFactory lettuceConnectionFactory() {
-RedisSentinelConfiguration sentinelConfig = new RedisSentinelConfiguration()
-.master("mymaster")
-.sentinel("127.0.0.1", 26379)
-.sentinel("127.0.0.1", 26380);
-return new LettuceConnectionFactory(sentinelConfig);
+    RedisSentinelConfiguration sentinelConfig = new RedisSentinelConfiguration()
+      .master("mymaster")
+      .sentinel("127.0.0.1", 26379)
+      .sentinel("127.0.0.1", 26380);
+    return new LettuceConnectionFactory(sentinelConfig);
 }
 ----
 
@@ -159,6 +159,13 @@ RedisSentinelConfiguration也可以通过PropertySource来定义。
 
 范围操作
 
+- BoundGeoOperations： Redis key bound geospatial operations.
+- BoundHashOperations： Redis hash key bound operations
+- BoundKeyOperations： Redis key bound operations
+- BoundListOperations： Redis list key bound operations
+- BoundSetOperations： Redis set key bound operations
+- BoundValueOperations： Redis string (or value) key bound operations
+- BoundZSetOperations： Redis zset (or sorted set) key bound operations
 
 
 
