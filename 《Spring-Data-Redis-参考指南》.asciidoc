@@ -77,9 +77,11 @@ Spring Data Redis目前正在针对最新的Redis 3.2版本进行测试.
 
 #### 4.1.1 认识Spring
 
+Spring Data大量使用Spring框架的核心功能，如IoC容器、资源抽象、AOP。虽然了解Spring API并不重要，但理解它们背后的概念确很重要。最少需要熟悉IOC的思想。话虽如此，但对Spring连接得越多，将越快的学会Spring Data Redis。除了详细解释Spring Framework的文档之外，还有很多相关的文章、博客和书籍 - 请参阅Spring Guides主页以获取更多信息。 一般来说，这应该是开发者想要试用Spring DR的起点
 
+#### 4.1.2 认识NoSQL和键值存储
 
-
+在下面的地址中 http://github.com/spring-projects/spring-data-keyvalue-examples 可以找到很多关于键值存储的例子
 
 
 
