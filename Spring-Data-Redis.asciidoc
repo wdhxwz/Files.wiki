@@ -15,6 +15,41 @@ Spring Data Redis项目将核心Spring概念应用于键值对数据存储的解
 - 修改RedisCache实现
 - 为Redis 3.2的Count命令添加SPOP
 
+### 1.2 Spring Data Redis 1.8
+
+- 升级Jedis到2.9
+- 升级Lettuce到4.2 (Lettuce 4.2需要Java 8支持)
+- 支持Redis的GEO命令
+- 通过Spring Data Repository抽象支持地理空间索引
+- 基于HashMapper的MappingRedisConverter实现
+- 支持repository的部分更新
+- 支持SSL连接到Redis集群
+- 使用Jedis时，可以通过ConnectionFactory支持客户端名称(client name)
+
+### 1.3 Spring Data Redis 1.7
+
+- 支持Redis集群
+- 支持 Spring Data Repository抽象
+
+### 1.4 Spring Data Redis 1.6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
