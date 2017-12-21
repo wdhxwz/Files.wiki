@@ -29,3 +29,8 @@ Spring Data Redis API包括org.springframework.data.redis.connection、RedisConn
 
 #### 5.3.1 RedisConnection和RedisConnectionFactory
 
+RedisConnection与Redis后端进行通信。还自动将底层连接库异常转换为Spring一致的DAO异常结构，以便在不改变代码的情况下切换连接器。
+
+> Note :在需要本地库API的场景下，RedisConnection提供了一个专用方法getNativeConnection，它返回用于通信的原始底层对象。
+
+
