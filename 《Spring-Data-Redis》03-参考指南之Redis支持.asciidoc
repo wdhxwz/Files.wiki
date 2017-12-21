@@ -147,6 +147,19 @@ RedisSentinelConfiguration也可以通过PropertySource来定义。
 
 此外，该模板还提供了操作视图，该视图提供丰富的，通用的接口，用于处理特定类型或特定键，如下所述：
 
+类型操作
+
+- GeoOperations ：操作Redis地理空间类型
+- HashOperations ：操作Redis hash类型
+- HyperLogLogOperations ：操作Redis HyperLogLog 类型
+- ListOperations： 操作Redis列表类型
+- SetOperations ：操作Redis集合类型
+- ValueOperations ：操作Redis字符串类型
+- ZSetOperations： 操作 Redis有序集合类型
+
+范围操作
+
+
 
 
 
