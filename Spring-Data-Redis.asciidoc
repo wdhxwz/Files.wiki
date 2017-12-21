@@ -1,3 +1,20 @@
 ## 前言
 
 Spring Data Redis项目将核心Spring概念应用于键值对数据存储的解决方案开发中。 提供了一个“模板”作为发送和接收消息的高级抽象。 与Spring框架中的JDBC支持有很多相似之处。
+
+## 1. 新特性
+
+### 1.1 Spring Data Redis 2.0
+
+- 升级到Java 8 
+- 升级到Lettuce 5.0
+- 移除对SRP和JRedis驱动的支持
+- 使用Lettuce支持反应式连接(Reactive connection support using Lettuce)
+- Introduce Redis feature-specific interfaces for RedisConnection.
+- 通过JedisClientConfiguration和LettuceClientConfiguration改进RedisConnectionFactory配置
+- 修改RedisCache实现
+- 为Redis 3.2的Count命令添加SPOP
+
+
+
+
