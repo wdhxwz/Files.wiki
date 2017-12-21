@@ -181,7 +181,8 @@ RedisSentinelConfiguration也可以通过PropertySource来定义。
        xmlns:p="http://www.springframework.org/schema/p"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
        http://www.springframework.org/schema/beans/spring-beans.xsd">
-    <bean id="jedisConnectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"  
+    <bean id="jedisConnectionFactory" 
+          class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"  
           p:use-pool="true"/>
     <!-- redis template definition -->
     <bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate"
@@ -208,7 +209,58 @@ public class Example {
 
 ----
 
+### 5.6 字符串为重点的便利类
 
+由于存储在Redis中的键和值通常是java.lang.String，因此Redis模块为RedisConnection和RedisTemplate提供了两个扩展，分别是StringRedisConnection（及其DefaultStringRedisConnection实现）和StringRedisTemplate，作为频繁的字符串操作的便捷的一站式解决方案。除了绑定到字符串键，模板和连接使用StringRedisSerializer，这意味着存储的键和值是可读的字符串（假设在Redis和您的代码中使用相同的编码）。 例如：
+
+----
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <bean id="jedisConnectionFactory" 
+          class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
+          p:use-pool="true"/>
+    <bean id="stringRedisTemplate" 
+          class="org.springframework.data.redis.core.StringRedisTemplate"
+          p:connection-factory-ref="jedisConnectionFactory"/>
+</beans>
+
+----
+
+----
+
+public class Example {
+    @Autowired
+    private StringRedisTemplate redisTemplate;
+
+    public void addLink(String userId, URL url) {
+        redisTemplate.opsForList().leftPush(userId, url.toExternalForm());
+    }
+}
+
+----
+
+和其他Spring模板一样，RedisTemplate和StringRedisTemplate允许开发人员通过RedisCallback接口直接与Redis进行通话。 当它直接与RedisConnection对话时，这给了开发者完全的控制权。 请注意，使用StringRedisTemplate时，回调接收到StringRedisConnection的实例。
+
+----
+
+public void useCallback() {
+    redisTemplate.execute(new RedisCallback<Object>() {
+        public Object doInRedis(RedisConnection connection) throws DataAccessException {
+            Long size = connection.dbSize();
+            // Can cast to StringRedisConnection if using a StringRedisTemplate
+            ((StringRedisConnection)connection).set("key", "value");
+        }
+    });
+}
+
+----
+
+### 5.7 序列化器
 
 
 
