@@ -33,8 +33,17 @@ Spring Data Redis项目将核心Spring概念应用于键值对数据存储的解
 
 ### 1.4 Spring Data Redis 1.6
 
+- 将Lettuce驱动从wg/lettuce 更改为 mp911de/lettuce.
+- 支持ZRANGEBYLEX.
+- 增强了ZSET的范围操作，包括+ inf / -inf.
+- 改进RedisCache性能，使连接能尽早释放.
+- Generic Jackson2 RedisSerializer利用Jackson的多态反序列化
 
+### 1.5 Spring Data Redis 1.5
 
+- 添加对Redis HyperLogLog命令PFADD，PFCOUNT和PFMERGE的支持.
+- 基于Jackson的RedisSerializers的可配置JavaType查找.
+- 基于PropertySource的配置，用于连接到Redis哨兵.
 
 
 
