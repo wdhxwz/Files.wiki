@@ -83,6 +83,23 @@ public class App {
 
 #### 5.3.3 配置Lettuce连接器
 
- 
+Lettuce是Spring Data Redis通过org.springframework.data.redis.connection.lettuce包支持的基于netty的开源连接器。最简单的配置如下所示：
+
+----
+<?xml version="1.0" encoding="UTF-8"?>  
+<beans xmlns="http://www.springframework.org/schema/beans" 
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans  
+       http://www.springframework.org/schema/beans/spring-beans.xsd"> 
+   <!-- Jedis ConnectionFactory -->    
+   <bean id="lettuceConnectionFactory" 
+         class="org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory"
+         p:host-name="127.0.0.1" 
+         p:port="6379" />
+ </beans> 
+----
+
+
 
 
