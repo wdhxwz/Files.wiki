@@ -33,4 +33,14 @@ RedisConnection与Redis后端进行通信。还自动将底层连接库异常转
 
 > Note :在需要本地库API的场景下，RedisConnection提供了一个专用方法getNativeConnection，它返回用于通信的原始底层对象。
 
+RedisConnection是通过RedisConnectionFactory创建的。并且工厂作为持久化异常转化器（Persistence Exception Translator），意味着一旦声明，他们允许做透明的异常转化。 例如，通过使用@Repository注解和AOP进行异常转换。 有关更多信息，请参阅Spring Framework文档中的专用章节。
+
+> Note:根据配置，工厂可以返回一个新的连接或一个现有的连接（使用连接池或共享本地连接）
+
+使用RedisConnectionFactory最简单的方法是通过IoC容器配置适当的连接器，并将其注入到使用的类中。
+
+> important:不幸的是，目前并非所有的连接器都支持所有的Redis功能。调用基础库不支持的Connection API上的方法时，会引发UnsupportedOperationException。 随着各种连接器的成熟，这种情况将来可能会得到解决。
+
+#### 5.3.2 配置Jedis连接器
+
 
