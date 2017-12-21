@@ -26,7 +26,7 @@ Redis Support提供了几个组件：
 
 使用Redis和Spring的首要任务之一是通过IoC容器连接到服务器。 为此，需要Java连接器（驱动）。 无论选择哪个库，都只有一组Spring Data Redis API需要使用，它们在所有连接器之间运行一致。
 
-Spring Data Redis API包括org.springframework.data.redis.connection、RedisConnection和RedisConnectionFactory接口
+Spring Data Redis API包括org.springframework.data.redis.connection包、RedisConnection和RedisConnectionFactory接口
 
 #### 5.3.1 RedisConnection和RedisConnectionFactory
 
