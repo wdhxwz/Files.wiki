@@ -11,9 +11,21 @@ Spring Data Redis使Spring应用程序可以轻松配置和访问Redis。它提�
 
 ### 5.1 Redis环境要求
 
-Spring Data Redis需要Redis 2.6或更高版本以及Java SE 8.0或更高版本。 在驱动方面，Spring Redis集成了两个受欢迎的Redis开源Java库：Jedis和Lettuce。
+Spring Data Redis需要Redis 2.6或更高版本以及Java SE 8.0或更高版本。 
+
+在驱动方面，Spring Redis集成了两个受欢迎的Redis开源Java库：Jedis和Lettuce。
 
 ### 5.2 高级视图
 
+Redis Support提供了几个组件：
 
+对于大多数任务来说，高层次的抽象和支持服务是最好的选择。 请注意，在任何时候，都可以死使用低层连接（甚至是本地库）与Redis直接通信。
+
+### 5.3 连接Redis
+
+使用Redis和Spring的首要任务之一是通过IoC容器连接到服务器。 为此，需要Java连接器（驱动）。 无论选择哪个库，都只有一组Spring Data Redis API需要使用，它们在所有连接器之间运行一致。
+
+Spring Data Redis API包括org.springframework.data.redis.connection、RedisConnection和RedisConnectionFactory接口
+
+#### 5.3.1 RedisConnection和RedisConnectionFactory
 
