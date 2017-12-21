@@ -83,13 +83,35 @@ Spring Data大量使用Spring框架的核心功能，如IoC容器、资源抽象
 
 在下面的地址中 http://github.com/spring-projects/spring-data-keyvalue-examples 可以找到很多关于键值存储的例子
 
+### 4.2 寻求帮助
 
+当你遇到问题，或者只是想寻求建议，请随时使用以下链接：
 
+#### 4.2.1 社区支持
 
+Stackoverflow上的Spring Data标签是所有Spring Data（不仅仅是Redis）用户共享信息和互相帮助的信息板。 请注意，只有注册登录之后才能进行发布。
 
+#### 4.2.2 专业支持
 
+Pivotal Software，Inc.是Spring Data和Spring旗下公司，提供专业的，源代码的支持。
 
+### 4.3 加入开发
 
+有关Spring Data源代码库的信息，请参阅Spring Data主页。
+
+你可以在Stackoverflow上的Spring-data或spring-data-redis与开发人员交互来帮助Spring Data最好地满足Spring社区的需求。
+
+如果遇到错误或想要改进，请在Spring Data 问题跟踪上创建一张票。
+
+想了解Spring生态系统的最新消息，请订阅Spring社区门户。
+
+最后，可以在Twitter上关注Spring博客或项目团队
+
+## 参考指南
+
+这一部分介绍了Spring Data Redis提供的核心功能。
+
+## 5. Redis支持
 
 
 
