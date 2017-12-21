@@ -141,6 +141,14 @@ RedisSentinelConfiguration也可以通过PropertySource来定义。
 
 有时需要直接与Sentinels交互。 使用RedisConnectionFactory.getSentinelConnection（）或RedisConnection.getSentinelCommands（）可以访问配置的第一个活动的Sentinel。
 
+### 5.5 通过RedisTemplate处理对象
+
+大多数用户可能使用org.springframework.data.redis.core.RedisTemplate - 由于其丰富的功能集，该模板实际上是Redis模块的中心类。 该模板提供了Redis交互的高级抽象。 虽然RedisConnection提供接受和返回二进制值（字节数组）的底层方法，但是模板负责序列化和连接管理，使用户不必处理这些细节。
+
+此外，该模板还提供了操作视图，该视图提供丰富的，通用的接口，用于处理特定类型或特定键，如下所述：
+
+
+
 
 
 
