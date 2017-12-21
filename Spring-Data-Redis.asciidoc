@@ -45,8 +45,12 @@ Spring Data Redis项目将核心Spring概念应用于键值对数据存储的解
 - 基于Jackson的RedisSerializers的可配置JavaType查找.
 - 基于PropertySource的配置，用于连接到Redis哨兵.
 
+## 介绍
 
+本文档是Spring Data Redis（SDR）的参考指南。 解释了Key-Value模块的概念和语义以及各种语法。
+有关键值存储、Spring、Spring Data示例的介绍，请参阅相关的入门指引； 本文档仅涉及Spring Data Redis支持的相关内容，并假定用户熟悉键值存储和Spring概念。
 
+## 2. 
 
 
 
