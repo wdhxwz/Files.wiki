@@ -20,7 +20,7 @@ Spring Data Redis需要Redis 2.6或更高版本以及Java SE 8.0或更高版本�
 
 Redis Support提供了几个组件：
 
-对于大多数任务来说，高层次的抽象和支持服务是最好的选择。 请注意，在任何时候，都可以死使用低层连接（甚至是本地库）与Redis直接通信。
+对于大多数任务来说，高层次的抽象和支持服务是最好的选择。 请注意，在任何时候，都可以使用低层连接（甚至是本地库）与Redis直接通信。
 
 ### 5.3 连接Redis
 
@@ -102,6 +102,48 @@ Lettuce是Spring Data Redis通过org.springframework.data.redis.connection.lettu
 
 
 还有一些可以调整的Lettuce特定的连接参数。 默认情况下，由LettuceConnectionFactory创建的所有LettuceConnection共享所有非阻塞和非事务操作的线程安全的连接。 将shareNativeConnection设置为false，以便每次都使用专用连接。 LettuceConnectionFactory也可以使用LettucePool进行配置，以用于合并阻塞和事务连接，或者在shareNativeConnection设置为false时使用所有连接。
+
+### 5.4 Redis哨兵支持
+
+为了处理高可用性的Redis，可以使用RedisSentinelConfiguration支持Redis Sentinel。
+
+---- 
+/**
+* jedis
+*/
+@Bean
+public RedisConnectionFactory jedisConnectionFactory() {
+RedisSentinelConfiguration sentinelConfig = new RedisSentinelConfiguration()
+.master("mymaster")
+.sentinel("127.0.0.1", 26379)
+.sentinel("127.0.0.1", 26380);
+return new JedisConnectionFactory(sentinelConfig);
+}
+/**
+* Lettuce
+*/
+@Bean
+public RedisConnectionFactory lettuceConnectionFactory() {
+RedisSentinelConfiguration sentinelConfig = new RedisSentinelConfiguration()
+.master("mymaster")
+.sentinel("127.0.0.1", 26379)
+.sentinel("127.0.0.1", 26380);
+return new LettuceConnectionFactory(sentinelConfig);
+}
+----
+
+RedisSentinelConfiguration也可以通过PropertySource来定义。
+
+可以配置的属性：
+
+- spring.redis.sentinel.master：master节点的名字
+- spring.redis.sentinel.nodes：主机:端口的逗号分隔列表
+
+有时需要直接与Sentinels交互。 使用RedisConnectionFactory.getSentinelConnection（）或RedisConnection.getSentinelCommands（）可以访问配置的第一个活动的Sentinel。
+
+
+
+
 
 
 
