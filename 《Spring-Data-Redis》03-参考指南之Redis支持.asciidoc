@@ -157,7 +157,7 @@ RedisSentinelConfiguration也可以通过PropertySource来定义。
 - ValueOperations ：操作Redis字符串类型
 - ZSetOperations： 操作 Redis有序集合类型
 
-范围操作
+对指定key进行操作
 
 - BoundGeoOperations： Redis key bound geospatial operations.
 - BoundHashOperations： Redis hash key bound operations
