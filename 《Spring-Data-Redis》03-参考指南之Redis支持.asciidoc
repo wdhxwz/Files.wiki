@@ -518,3 +518,21 @@ public class HashMappingTestApp {
 </beans>
 
 ----
+
+展开的形式：
+
+firstname Jon
+lastname Snow
+address.city Castle Black
+address.country The North
+
+不展开形式：
+
+Hash Field Value
+firstname Jon
+lastname Snow
+address { "city" : "Castle Black", "country" : "The
+North" }
+
+
+
