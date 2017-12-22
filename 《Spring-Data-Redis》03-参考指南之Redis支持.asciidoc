@@ -211,7 +211,7 @@ public class Example {
 
 ### 5.6 字符串为重点的便利类
 
-由于存储在Redis中的键和值通常是java.lang.String，因此Redis模块为RedisConnection和RedisTemplate提供了两个扩展，分别是StringRedisConnection（及其DefaultStringRedisConnection实现）和StringRedisTemplate，作为频繁的字符串操作的便捷的一站式解决方案。除了绑定到字符串键，模板和连接使用StringRedisSerializer，这意味着存储的键和值是可读的字符串（假设在Redis和您的代码中使用相同的编码）。 例如：
+由于存储在Redis中的键和值通常是java.lang.String，因此Redis模块为RedisConnection和RedisTemplate提供了两个扩展，分别是StringRedisConnection（及其DefaultStringRedisConnection实现）和StringRedisTemplate(相当于RedisTemplate<String, String>)，作为频繁的字符串操作的便捷的一站式解决方案。除了绑定到字符串键，模板和连接使用StringRedisSerializer，这意味着存储的键和值是可读的字符串（假设在Redis和您的代码中使用相同的编码）。 例如：
 
 ----
 
@@ -261,6 +261,28 @@ public void useCallback() {
 ----
 
 ### 5.7 序列化器
+
+从框架的角度来看，存储在Redis中的数据只是字节。 虽然Redis本身支持17种不同的类型，但大部分是指数据存储的方式，而不是它所代表的内容。 由用户决定是否将信息转换为字符串或其他对象。
+
+在Spring Data Redis中，用户自定义类型和原始数据之间的转换（反之亦然）由org.springframework.data.redis.serializer包下的类进行处理。
+
+这个包包含两种类型的序列化程序，它们负责序列化过程：
+
+- 基于RedisSerializer的双向序列化器
+- 通过RedisElementReader和RedisElementWriter进行元素的读写
+
+这两种类型的序列化器主要区别在于，RedisSerializer主要序列化为byte []，RedisElementReader/RedisElementWriter使用ByteBuffer。
+
+上面两种类型的序列化器有多种实现，可以直接使用，如：
+
+- StringRedisSerializer
+- JdkSerializationRedisSerializer
+
+也可以通过Spring OXM支持使用OxmSerializer进行对象与XML映射，或者使用Jackson2JsonRedisSerializer/GenericJackson2JsonRedisSerializer以JSON格式存储数据.
+
+请注意，存储格式不仅限于值,可以用于键，值或散列没有任何限制。
+
+
 
 
 
