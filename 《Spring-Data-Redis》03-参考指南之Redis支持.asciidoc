@@ -349,7 +349,7 @@ public class HashMappingTestApp {
         String key = "person";
         Person person = new Person();
         person.setFirstname("王");
-        person.setLastname("东鸿");
+        person.setLastname("老五");
 
         Map<byte[], byte[]> mappedHash = mapper.toHash(person);
         hashOperations.putAll(key, mappedHash);
