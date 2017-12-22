@@ -542,3 +542,138 @@ North" }
 
 ### 5.9 Redis消息发布订阅
 
+Spring Data为Redis提供了专门的消息集成，在功能和命名方面与Spring Framework中的JMS集成非常相似。
+
+Redis消息可以分为发布和订阅消息（发布/订阅）。 RedisTemplate类用于消息生成。Spring Data提供了一个专用的消息侦听器容器，用于创建消息驱动的POJO（MDP）和同步接收RedisConnection协定。
+
+包 org.springframework.data.redis.connection 和 org.springframework.data.redis.listener 提供了Redis消息传递的核心功能。
+
+#### 5.9.1 发送/发布消息
+
+要发布消息，可以像使用其他操作一样使用低级抽象RedisConnection或高级封装的RedisTemplate。 两个实体都提供发布方法，该方法接受需要发送的消息以及目标频道作为参数。 RedisConnection需要原始数据（字节数组），但RedisTemplate允许任意对象作为消息传入：
+
+----
+
+        // 消息发布
+        String channel = "world";
+        String message = "hello";
+
+        redisConnection.publish(channel.getBytes(), message.getBytes());
+        redisTemplate.convertAndSend("world",message);
+
+----
+
+#### 5.9.2 接收/订阅消息
+
+在接收方，可以通过直接命名或使用模式匹配来订阅一个或多个频道。 后一种方法非常有用，因为它不仅允许使用一个命令创建多个订阅，而且还可以在订阅时尚未创建的频道上进行侦听（只要它们与模式匹配）。
+
+在低级别抽象上，RedisConnection提供了subscribe和pSubscribe方法，分别按照模式映射Redis命令，用于按频道订阅。 请注意，多个通道或模式可以用作参数。 要更改连接的订阅或仅查询是否正在侦听，RedisConnection提供了getSubscription和isSubscribed方法。
+
+Spring Data Redis中的订阅命令是阻塞的。 也就是说，在一个连接上调用订阅将导致当前线程阻塞，因为它将开始等待消息 - 只有当订阅被取消时，线程才会被释放，这是一个额外的线程在相同的连接上调用取消订阅或取消订阅。
+
+如上所述，一旦订阅连接开始等待消息。 除了添加新订阅或修改/取消现有订阅之外，不能调用其他命令。 也就是说，调用任何其他方法，然后订阅，pSubscribe，unsubscribe或pUnsubscribe都是非法的，并且会抛出异常
+
+为了订阅消息，需要实现MessageListener回调：每当新消息到达时，回调被调用，用户代码通过onMessage方法执行。 该接口不仅可以访问实际的消息，而且还可以访问已经接收到的通道以及订阅所使用的模式（如果有）以匹配通道。 
+
+Message Listener Containers(消息监听容器)
+
+由于其阻塞性质，低级订阅并不具有吸引力，因为它需要为每个单独的监听进行连接和线程管理。 为了缓解这个问题，Spring Data提供了RedisMessageListenerContainer，它代表用户完成所有繁重的工作。
+
+RedisMessageListenerContainer充当消息侦听器容器; 它用于接收来自Redis通道的消息，并驱动注入到其中的MessageListener。 侦听器容器负责接收消息的所有线程，并派发到侦听器进行处理。 消息监听器容器是MDP和消息提供者之间的中介，负责注册接收消息，资源获取和释放，异常转换等。 这使您可以作为应用程序开发人员编写与接收消息（并对其作出响应）相关的（可能是复杂的）业务逻辑，并将样板化的Redis基础架构问题委托给框架。
+
+此外，为了最大限度地减少应用程序的占用空间，RedisMessageListenerContainer允许一个连接和一个线程被多个监听器共享，即使它们不共享订阅。 因此，无论应用程序跟踪多少个监听器或通道，运行时成本在其整个生命周期内都将保持不变。 此外，容器允许运行时配置更改，以便在应用程序运行时添加或删除侦听器，而无需重新启动。 此外，容器使用延迟订阅方式，仅在需要时才使用RedisConnection - 如果所有侦听器都已取消订阅，则会自动执行清理并释放使用的线程。
+
+为了支持消息的异步方式，容器需要一个java.util.concurrent.Executor（或Spring的TaskExecutor）来调度消息。 根据负载，监听器数量或运行时环境，应该更改或调整执行程序以更好地满足其需求 - 特别是在托管环境（如应用程序服务器）中，强烈建议选择合适的TaskExecutor。
+
+MessageListenerAdapter(消息监听适配器)
+
+MessageListenerAdapter类是Spring异步消息传递支持中的最后一个组件：简而言之，它允许您将几乎任何类作为MDP公开（当然还有一些限制）。
+
+考虑下面的接口定义。 请注意，虽然接口不扩展MessageListener接口，但仍然可以通过使用MessageListenerAdapter类将其用作MDP。 还要注意各种消息处理方法是如何根据它们可以接收和处理的各种消息类型的内容进行强类型化的。 另外，消息发送到的通道或模式可以作为String类型的第二个参数传递给方法：
+
+----
+
+public interface MessageDelegate {
+    void handleMessage(String message);
+    void handleMessage(Map message); void handleMessage(byte[] message);
+    void handleMessage(Serializable message);
+    // pass the channel/pattern as well
+    void handleMessage(Serializable message, String channel);
+}
+
+----
+
+----
+
+public class DefaultMessageDelegate implements MessageDelegate {
+    // implementation elided for clarity...
+}
+
+----
+
+注意MessageDelegate接口（上面的DefaultMessageDelegate类）的上述实现与Redis根本没有依赖关系。 这是一个POJO，我们将通过以下配置将其制作成MDP。
+
+----
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:redis="http://www.springframework.org/schema/redis"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/redis
+       http://www.springframework.org/schema/redis/spring-redis.xsd">
+    <!-- the default ConnectionFactory -->
+    <redis:listener-container>
+    <!-- the method attribute can be skipped as the default method name is "handleMessage" -->
+    <redis:listener ref="listener" method="handleMessage" topic="chatroom" />
+    </redis:listener-container>
+    <bean id="listener" class="redisexample.DefaultMessageDelegate"/>
+<beans>
+
+----
+
+监听的主题可以是绝对匹配，也可以是模糊匹配。
+
+上面的示例使用Redis名称空间来声明消息侦听器容器，并自动将POJO注册为侦听器。 完整的bean定义如下所示：
+
+----
+
+<bean id="messageListener" class="org.springframework.data.redis.listener.adapter.MessageListenerAdapter">
+    <constructor-arg>
+        <bean class="redisexample.DefaultMessageDelegate"/>
+    </constructor-arg>
+</bean>
+<bean id="redisContainer" class="org.springframework.data.redis.listener.RedisMessageListenerContainer">
+    <property name="connectionFactory" ref="connectionFactory"/>
+    <property name="messageListeners">
+        <map>
+            <entry key-ref="messageListener">
+                <bean class="org.springframework.data.redis.listener.ChannelTopic">
+                    <constructor-arg value="chatroom">
+                </bean>
+            </entry>
+        </map>
+    </property>
+</bean>
+
+----
+
+每次收到消息时，适配器都会自动执行低级格式与所需对象类型之间的透明转换（使用配置的RedisSerializer）。 由方法调用引起的任何异常都会被容器捕获并处理（默认情况下会被记录）。
+
+### 5.10 Redis事务
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
