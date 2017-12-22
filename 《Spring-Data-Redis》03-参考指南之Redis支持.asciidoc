@@ -282,6 +282,23 @@ public void useCallback() {
 
 请注意，存储格式不仅限于值,可以用于键，值或散列没有任何限制。
 
+### 5.8 Hash映射
+
+数据可以使用Redis中的各种数据结构进行存储。 您已经了解了可以使用Jackson2JsonRedisSerializer序列化器将对象转为json字符串，直接作为普通键的值进行存储。 使用Redis哈希可以实现更复杂的结构化对象映射。 Spring Data Redis提供了将数据映射到散列的各种策略：
+
+- 使用HashOperations和一个序列化器直接映射
+- 使用Redis Repositories
+- 使用HashMapper和HashOperations
+
+#### 5.8.1 Hash mappers
+
+Hash mappers使对象和Map <K，V>进行相互转换。 HashMapper旨在与Redis哈希一起使用。
+
+有多种默认的实现方式可供使用：
+
+- 基于Spring’s BeanUtils的BeanUtilsHashMapper
+- 使用Object to Hash Mapping的ObjectHashMapper 
+- 使用FasterXML Jackson的Jackson2HashMapper 
 
 
 
