@@ -365,5 +365,156 @@ public class HashMappingTestApp {
 
 > ObjectHashMapper使用JDK序列化器，将键和值序列化成二进制
 
+#### 5.8.2  Jackson2HashMapper
+
+Jackson2HashMapper使用FasterXML Jackson将对象映射到Redis哈希。 Jackson2HashMapper可以将数据映射顶级属性映射为哈希字段名称，并可选地将结构展平。 简单的类型映射到简单的值。 复杂类型（嵌套对象，集合，映射）表示为嵌套JSON。
+
+展平会为所有嵌套属性创建单独的哈希条目，并尽可能将复杂类型解析为简单类型。
+
+----
+
+/**
+ * @author wangdh
+ * @Description
+ * @date 2017-12-22
+ */
+public class Address {
+    private String city;
+    private String country;
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+}
 
 
+----
+
+----
+
+/**
+ * @author wangdh
+ * @Description
+ * @date 2017-12-22
+ */
+public class Person {
+    private String firstname;
+    private String lastname;
+    private Address address;
+
+    public String getFirstname() {
+        return firstname;
+    }
+
+    public void setFirstname(String firstname) {
+        this.firstname = firstname;
+    }
+
+    public String getLastname() {
+        return lastname;
+    }
+
+    public void setLastname(String lastname) {
+        this.lastname = lastname;
+    }
+
+    @Override
+    public String toString() {
+        return "firstName=" + this.firstname + ",lastName=" + this.lastname;
+    }
+
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
+    }
+}
+
+----
+
+----
+
+/**
+ * @author wangdh
+ * @Description
+ * @date 2017-12-22
+ */
+public class HashMappingTestApp {
+
+    public static void  main(String[] agrs){
+        ApplicationContext context = new ClassPathXmlApplicationContext("classpath:spring-redis-simpleConfig.xml");
+        RedisTemplate redisTemplate = context.getBean(RedisTemplate.class);
+
+        HashOperations<String, String, Object> hashOperations = redisTemplate.opsForHash();
+        HashMapper<Object, String, Object> mapper = new Jackson2HashMapper(false);
+
+        String key = "person2";
+        Person person = new Person();
+        person.setFirstname("王");
+        person.setLastname("东鸿");
+
+        Address address = new Address();
+        address.setCountry("中国");
+        address.setCity("广州");
+
+        person.setAddress(address);
+
+        Map<String, Object> mappedHash = mapper.toHash(person);
+        hashOperations.putAll(key, mappedHash);
+
+        Map<String, Object> loadedHash = hashOperations.entries(key);
+
+        Person newPerson = (Person) mapper.fromHash(loadedHash);
+        System.out.println(newPerson.toString());
+    }
+}
+
+----
+
+----
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <!-- Jedis ConnectionFactory -->
+    <bean id="jedisConnectionFactory"
+          class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
+          p:host-name="192.168.1.65"
+          p:port="6379" />
+
+    <!-- 缓存序列化方式 -->
+    <!--对key的默认序列化器。默认值是StringSerializer -->
+    <bean id="keySerializer"
+          class="org.springframework.data.redis.serializer.StringRedisSerializer" />
+
+    <!--是对value的默认序列化器，默认值是取自DefaultSerializer的JdkSerializationRedisSerializer。 -->
+    <bean id="valueSerializer"
+          class="org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer" />
+
+    <bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate">
+        <property name="connectionFactory" ref="jedisConnectionFactory" />
+        <property name="keySerializer" ref="keySerializer" />
+        <property name="valueSerializer" ref="valueSerializer" />
+        <property name="hashKeySerializer" ref="keySerializer" />
+        <property name="hashValueSerializer" ref="valueSerializer" />
+    </bean>
+</beans>
+
+----
